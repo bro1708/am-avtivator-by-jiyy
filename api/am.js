@@ -24,6 +24,7 @@ module.exports = async (req, res) => {
     if (typeof url !== 'string' || url.length > 4000 || !/^https?:\/\//i.test(url)) {
       return json(res, 400, { error: 'Magic link tidak valid' });
     }
+    qs.set('magicLink', url);
     qs.set('url', url);
   }
 
