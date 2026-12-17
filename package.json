@@ -1,0 +1,6 @@
+{
+  "name": "jiyy-amprem-generator",
+  "version": "4.0.0",
+  "private": true,
+  "engines": { "node": "20.x" }
+}
