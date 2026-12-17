@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#08090d">
+<title>AMPREM GENERATOR V4</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --bg:#000000;
+  --bg2:#050505;
+  --card:rgba(10,10,10,.88);
+  --card-solid:#080808;
+  --text:#f7f7f7;
+  --muted:#858585;
+  --line:rgba(255,255,255,.075);
+  --accent:#ffffff;
+  --accent2:#8f8f8f;
+  --success:#7ee2a8;
+  --danger:#ff7d8f;
+  --shadow:0 26px 90px rgba(0,0,0,.72);
+  --radius:24px;
+  --nav-h:82px;
+}
+
+/* Ganti font di sini jika memiliki file Brevis sendiri */
+@font-face{
+  font-family:"Brevis";
+  src:local("Brevis");
+  font-display:swap;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 50% -10%,rgba(255,255,255,.055),transparent 32%),
+    radial-gradient(circle at 0% 45%,rgba(255,255,255,.018),transparent 28%),
+    linear-gradient(180deg,#000 0%,#030303 52%,#000 100%);
+  font-family:"Brevis","Inter",system-ui,sans-serif;
+  overflow-x:hidden;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* Loading */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  display:grid;place-items:center;
+  background:#000;
+  transition:opacity .7s,visibility .7s;
+}
+#loader.hide{opacity:0;visibility:hidden;pointer-events:none}
+.loader-wrap{text-align:center;width:min(360px,86vw)}
+.logo{
+  width:84px;height:84px;border-radius:25px;
+  object-fit:cover;
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 0 55px rgba(255,255,255,.08);
+  background:#070707;
+}
+.loader-title{margin:20px 0 5px;font-size:25px;font-weight:800;letter-spacing:.04em}
+.loader-sub{color:var(--muted);font-size:13px}
+.progress{
+  height:6px;margin-top:28px;border-radius:99px;
+  background:rgba(255,255,255,.08);overflow:hidden;
+}
+.progress i{
+  display:block;height:100%;width:0%;
+  background:linear-gradient(90deg,#fff,#8a8a8a);
+  box-shadow:0 0 20px rgba(255,255,255,.28);
+  transition:width .12s linear;
+}
+.percent{margin-top:12px;font-size:13px;color:#b8bdd0}
+
+/* App */
+.app{min-height:100vh;padding-bottom:calc(var(--nav-h) + 28px)}
+.container{width:min(1050px,92%);margin:auto}
+header{
+  padding:28px 0 8px;
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:45px;height:45px;border-radius:15px;object-fit:cover;border:1px solid var(--line)}
+.brand h1{font-size:17px;margin:0;font-weight:800}
+.brand p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.limit-pill{
+  padding:10px 14px;border:1px solid var(--line);border-radius:999px;
+  background:rgba(255,255,255,.028);font-size:12px;white-space:nowrap;
+}
+.limit-pill b{color:#d9ccff}
+
+.page{display:none;animation:pageIn .45s ease both}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.hero{
+  margin-top:22px;padding:28px;
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.hero:after{
+  content:"";position:absolute;width:190px;height:190px;border-radius:50%;
+  right:-75px;top:-80px;background:rgba(34,211,238,.10);filter:blur(25px);
+}
+.kicker{color:#bda9ff;font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.hero h2{font-size:clamp(29px,7vw,54px);line-height:1;margin:10px 0 13px}
+.hero p{color:var(--muted);max-width:650px;line-height:1.7;margin:0}
+
+.card{
+  margin-top:18px;padding:22px;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--card);
+  backdrop-filter:blur(18px);box-shadow:var(--shadow);
+}
+.card-title{font-size:16px;font-weight:800;margin-bottom:17px}
+label{display:block;color:#c4c8d6;font-size:12px;margin:0 0 8px}
+.input{
+  width:100%;border:1px solid var(--line);outline:none;
+  background:rgba(255,255,255,.028);color:var(--text);
+  padding:14px 15px;border-radius:15px;transition:.2s;
+}
+.input:focus{border-color:rgba(139,92,246,.65);box-shadow:0 0 0 4px rgba(139,92,246,.09)}
+.btn{
+  width:100%;border:0;border-radius:15px;padding:14px 18px;
+  margin-top:13px;font-weight:800;color:#fff;
+  background:linear-gradient(110deg,#ffffff,#bdbdbd 55%,#707070);
+  box-shadow:0 14px 40px rgba(0,0,0,.55);
+  transition:transform .18s,filter .18s,opacity .18s;
+}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.status{
+  margin-top:14px;padding:13px 14px;border-radius:14px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);
+  color:var(--muted);font-size:12px;line-height:1.55;
+}
+.status.success{color:#9af0cb;border-color:rgba(52,211,153,.22)}
+.status.error{color:#ffb1bd;border-color:rgba(251,113,133,.22)}
+
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}
+.day{
+  min-height:82px;padding:10px 6px;border:1px solid var(--line);
+  border-radius:16px;background:rgba(255,255,255,.03);
+  display:flex;flex-direction:column;justify-content:space-between;gap:7px;
+}
+.day b{font-size:11px}.day span{font-size:10px;color:var(--muted)}
+.day.claimed{border-color:rgba(52,211,153,.28);background:rgba(52,211,153,.07)}
+.day.claimed span{color:#86e9c0}
+.countdown{font-size:25px;font-weight:800;margin:5px 0}.muted{color:var(--muted);font-size:12px}
+
+.info-list{display:grid;gap:11px}
+.dev-link{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:16px;border:1px solid var(--line);border-radius:17px;
+  background:rgba(255,255,255,.035);color:var(--text);text-decoration:none;
+  transition:.2s;
+}
+.dev-link:hover{transform:translateX(3px);border-color:rgba(139,92,246,.4)}
+.dev-link small{display:block;color:var(--muted);margin-top:3px;font-size:11px}
+.arrow{color:#bda9ff}
+
+.bottom-nav{
+  position:fixed;z-index:1000;bottom:14px;left:50%;transform:translateX(-50%);
+  width:min(700px,calc(100% - 22px));min-height:var(--nav-h);
+  padding:8px;border:1px solid var(--line);border-radius:24px;
+  background:rgba(4,4,4,.92);backdrop-filter:blur(22px);
+  box-shadow:0 18px 60px rgba(0,0,0,.55);
+  display:grid;grid-template-columns:repeat(3,1fr);gap:5px;
+}
+.nav-btn{
+  border:0;background:transparent;color:var(--muted);border-radius:18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  font-size:10px;transition:.22s;
+}
+.nav-btn .ico{font-size:20px}
+.nav-btn.active{color:#fff;background:rgba(255,255,255,.075);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+.nav-btn:active{transform:scale(.94)}
+
+/* Modal / toast */
+.overlay{
+  position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.68);
+  backdrop-filter:blur(10px);display:grid;place-items:center;padding:20px;
+  animation:fade .25s ease;
+}
+.modal{
+  width:min(440px,100%);padding:24px;border:1px solid var(--line);
+  border-radius:25px;background:#070707;box-shadow:0 30px 100px rgba(0,0,0,.65);
+  animation:modalIn .35s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.modal-head{display:flex;justify-content:space-between;align-items:start;gap:15px}
+.modal h3{margin:0;font-size:21px}.modal p{color:var(--muted);line-height:1.65;font-size:13px}
+.close{
+  border:0;background:rgba(255,255,255,.06);color:#fff;width:34px;height:34px;
+  border-radius:11px;font-size:18px;
+}
+.toast{
+  position:fixed;z-index:7000;left:50%;bottom:110px;transform:translate(-50%,20px);
+  padding:13px 16px;border:1px solid var(--line);border-radius:15px;
+  background:#0b0b0b;color:#fff;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+  transition:.3s;max-width:calc(100% - 30px);font-size:12px;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.spinner{
+  width:16px;height:16px;border:2px solid rgba(255,255,255,.35);
+  border-top-color:#fff;border-radius:50%;display:inline-block;
+  vertical-align:-3px;margin-right:7px;animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Deep Black Premium Enhancement */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:-1;
+  background-image:linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.65),transparent 85%);
+}
+.hero,.card,.bottom-nav,.modal,.dev-link,.day,.limit-pill,.input,.status{
+  border-color:rgba(255,255,255,.065);
+}
+.hero{
+  box-shadow:0 30px 100px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.035);
+}
+.card{
+  box-shadow:0 24px 75px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.025);
+}
+.input::placeholder{color:#5f5f5f}
+.input:focus{
+  border-color:rgba(255,255,255,.28);
+  box-shadow:0 0 0 4px rgba(255,255,255,.035),0 12px 35px rgba(0,0,0,.35);
+}
+.btn{
+  color:#050505;
+  text-shadow:none;
+}
+.btn:hover{filter:brightness(1.04);box-shadow:0 16px 42px rgba(0,0,0,.7)}
+.nav-btn.active{
+  color:#fff;
+  background:rgba(255,255,255,.065);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+}
+.kicker,.arrow{color:#d0d0d0}
+.limit-pill b{color:#fff}
+.hero:after{
+  background:rgba(255,255,255,.035);
+}
+@media(max-width:700px){
+  .hero{padding:22px}
+  .card{padding:18px}
+  .grid{grid-template-columns:repeat(4,1fr)}
+  .grid .day:nth-child(n+5){min-height:72px}
+}
+@media(min-width:701px){
+  .hero{margin-top:28px}
+  .generator-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+  .generator-layout .card{margin-top:18px}
+}
+
+/* ========== ADMIN DASHBOARD ========== */
+.admin-toolbar{display:flex;gap:10px;flex-wrap:wrap}
+.btn.secondary{background:rgba(255,255,255,.07);color:#fff;border:1px solid var(--line);box-shadow:none}
+.btn.danger{background:rgba(255,125,143,.10);color:#ffb1bd;border:1px solid rgba(255,125,143,.18);box-shadow:none}
+.redeem-table{display:grid;gap:10px}
+.redeem-row{display:grid;grid-template-columns:1.1fr .5fr 1fr auto;gap:10px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+.redeem-row b{word-break:break-all}
+.redeem-row small{color:var(--muted);display:block;margin-top:3px}
+.admin-empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
+@media(max-width:700px){.redeem-row{grid-template-columns:1fr 1fr}.redeem-row .delete-code{grid-column:1/-1;margin-top:0}}
+
+/* ========== JIYY: logo, no select, no highlight, no zoom ========== */
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+::selection{background:transparent;color:inherit}
+input::selection,textarea::selection{background:rgba(255,255,255,.22)}
+button,a,input,select{outline:none}
+img{-webkit-user-drag:none;user-drag:none}
+.input{font-size:16px}
+.logo{width:min(230px,62vw);height:auto;border:0;border-radius:0;background:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 0 28px rgba(139,92,246,.35))}
+.brand img{width:auto;height:42px;max-width:96px;border:0;border-radius:0;object-fit:contain}
+
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-wrap">
+    <img id="loaderLogo" class="logo" alt="Logo">
+    <div class="loader-title">AMPREM GENERATOR</div>
+    <div class="loader-sub">CREATE BY JIYY</div>
+    <div class="progress"><i id="progressBar"></i></div>
+    <div class="percent" id="progressText">0%</div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img id="brandLogo" alt="Logo">
+        <div><h1>AMPREM GENERATOR</h1><p>version v4</p></div>
+      </div>
+      <div class="limit-pill">LIMIT <b id="limitTop">1</b></div>
+    </header>
+
+    <main>
+      <section class="page active" id="page-generator">
+        <div class="hero">
+          <div class="kicker"></div>
+          <h2>AM PREM GENERATOR</h2>
+          <p>alight motion kalian belum premium? ga jaman.. ubah am kalian menjadi premium dengan gratis tanpa iklan</p>
+        </div>
+
+        <div class="generator-layout">
+          <div class="card">
+            <div class="card-title">masukan gmail tujuan</div>
+            <label for="email">Gmail</label>
+            <input id="email" class="input" type="email" autocomplete="email" placeholder="nama@gmail.com">
+            <button id="sendBtn" class="btn">SEND</button>
+            <div id="sendStatus" class="status">pastikan anda memasukan gmail yang benar</div>
+          </div>
+
+          <div class="card hidden" id="verifyCard">
+            <div class="card-title">verif link dari inbox</div>
+            <label for="magicLink">Magic Link</label>
+            <input id="magicLink" class="input" type="url" placeholder="Tempel magic link di sini">
+            <button id="verifyBtn" class="btn">VERIFY</button>
+            <div id="verifyStatus" class="status">Masukan link dari inbox (spam)</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-claim">
+        <div class="hero">
+          <div class="kicker">DAPATKAN LIMIT TAMBAHAN dengan</div>
+          <h2>ClAIM HARIAN</h2>
+          <p>hadir setiap hari dan claim limit gratis, limit digunakan untuk meng create am menjadi premium, jadi jangan lewatkan kesempatan mendapatkan limit gratis</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Limit Kamu</div>
+          <div style="font-size:38px;font-weight:800"><span id="limitBig">1</span> <span class="muted">limit</span></div>
+          <div class="countdown" id="countdown">--:--:--</div>
+          <div class="muted" id="claimWindowStatus"></div>
+          <button class="btn" id="claimBtn" disabled> +1 LIMIT</button>
+          <div id="claimStatus" class="status"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Riwayat Claim</div>
+          <div class="grid" id="daysGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Redeem Code</div>
+          <div class="muted">Kode redeem diperlukan untuk membuka reward gratis.</div>
+          <button class="btn" id="redeemOpenBtn">TUKAR CODE REDEEM</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-about">
+        <div class="hero">
+          <div class="kicker">Developer</div>
+          <h2>JIYY PROJECT</h2>
+          <p>halo gw fahri,admin saluran jiyy project.
+          mohon berikan semangat buat gw agar semakin semangat membuat website nya</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Developer Information</div>
+          <div class="info-list">
+            <a class="dev-link" id="contactLink" href="#" target="_blank" rel="noopener">
+              <div><b>CONTACT</b><small id="contactText"></small></div><span class="arrow">↗</span>
+            </a>
+            <a class="dev-link" id="channelLink" href="#" target="_blank" rel="noopener">
+              <div><b>SALURAN WHATSAPP</b><small>saluran jiyy project</small></div><span class="arrow">↗</span>
+            </a>
+            <button class="dev-link" id="adminLoginOpen" type="button">
+              <div><b>LOGIN ADMIN</b><small>KHUSUS JIYY</small></div><span class="arrow">→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-admin">
+        <div class="hero">
+          <div class="kicker"></div>
+          <h2>ADMIN DASHBOARD</h2>
+          <p>ZONA KHUSUS DEV JIYY</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Buat Code Redeem</div>
+          <label for="adminCode">Code Redeem</label>
+          <input id="adminCode" class="input" maxlength="50" placeholder="Contoh: JIYYKODEREDEEM">
+          <label for="adminReward" style="margin-top:13px">Reward Limit</label>
+          <input id="adminReward" class="input" type="number" min="1" max="1000" value="5">
+          <label for="adminDuration" style="margin-top:13px">Durasi Expayer</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+            <input id="adminDuration" class="input" type="number" min="1" value="24" placeholder="Durasi">
+            <select id="adminDurationUnit" class="input">
+              <option value="hours">Jam</option>
+              <option value="days">Hari</option>
+              <option value="minutes">Menit</option>
+            </select>
+          </div>
+          <button class="btn" id="createCodeBtn">BUAT CODE REDEEM</button>
+          <div id="adminCreateStatus" class="status">POWERED BY JIYY PROJECT</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Code Redeem Aktif</div>
+          <div id="redeemList" class="redeem-table"><div class="admin-empty">Memuat code...</div></div>
+          <button class="btn secondary" id="refreshCodesBtn">REFRESH CODE</button>
+          <button class="btn danger" id="adminLogoutBtn">LOGOUT ADMIN</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<nav class="bottom-nav" aria-label="Navigasi utama">
+  <button class="nav-btn active" data-page="generator"><span class="ico"></span><span>AM GENERATOR</span></button>
+  <button class="nav-btn" data-page="claim"><span class="ico"></span><span>CLAIM HARIAN</span></button>
+  <button class="nav-btn" data-page="about"><span class="ico"></span><span>ABOUT DEV</span></button>
+</nav>
+
+<div id="freeModal" class="overlay hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h3>JIYY PROJECT</h3><p>AMPREM GENERATOR V4 BUATAN JIYY PROJECT YANG DIBAGIKAN SECARA GRATIS, JIKA MENEMUKAN ADA YANG MENJUAL WEB INI.. TOLONG LAPORKAN KE DEV JIYY</p></div>
+      <button class="close" id="freeClose">×</button>
+    </div>
+    <button class="btn" id="freeOk">MENGERTI</button>
+  </div>
+</div>
+
+<div id="redeemModal" class="overlay hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h3>Redeem Code</h3><p>Masukkan kode redeem untuk mendapatkan <b>limit gratis</b>. Kode hanya dapat ditukar 1x</p></div>
+      <button class="close" id="redeemClose">×</button>
+    </div>
+    <input id="redeemInput" class="input" placeholder="Masukkan kode redeem" autocomplete="off">
+    <button class="btn" id="redeemBtn">TUKAR SEKARANG</button>
+    <div id="redeemStatus" class="status hidden"></div>
+  </div>
+</div>
+
+<div id="adminLoginModal" class="overlay hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h3>LOGIN ADMIN</h3><p>KHUSUS JIYY</p></div>
+      <button class="close" id="adminLoginClose">×</button>
+    </div>
+    <input id="adminPassword" class="input" type="password" autocomplete="current-password" placeholder="Password admin">
+    <button class="btn" id="adminLoginBtn">LOGIN ADMIN</button>
+    <div id="adminLoginStatus" class="status hidden"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ========== KONFIGURASI ========== */
+const LOGO_URL = '/logo.png';
+const CONTACT = 'https://wa.me/6285810913182';
+const WHATSAPP_CHANNEL_URL = 'https://whatsapp.com/channel/0029Vb9CF7cLCoX3LWHm0A10';
+
+/* ========== API (semua lewat backend Vercel /api, tanpa key di frontend) ========== */
+async function api(path, {method='GET', body, admin=false} = {}){
+  const headers = {};
+  if(body) headers['Content-Type'] = 'application/json';
+  if(admin){
+    const t = sessionStorage.getItem('amPrem_admin');
+    if(t) headers['Authorization'] = 'Bearer ' + t;
+  }
+  const res = await fetch(path, {method, headers, body: body ? JSON.stringify(body) : undefined});
+  const text = await res.text();
+  let data; try{ data = text ? JSON.parse(text) : null }catch{ data = text }
+  if(res.status === 401 && admin){
+    sessionStorage.removeItem('amPrem_admin');
+    showPage('about');
+  }
+  if(!res.ok) throw new Error((data && (data.error || data.message)) || `HTTP ${res.status}`);
+  return data;
+}
+
+function callSend(email){
+  return api(`/api/am?action=send&email=${encodeURIComponent(email)}`);
+}
+function callVerif(email, magicLink){
+  return api(`/api/am?action=verif&email=${encodeURIComponent(email)}&url=${encodeURIComponent(magicLink)}`);
+}
+
+/* ========== ANTI ZOOM ========== */
+['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
+document.addEventListener('touchmove',ev=>{if(ev.touches.length>1)ev.preventDefault()},{passive:false});
+document.addEventListener('wheel',ev=>{if(ev.ctrlKey)ev.preventDefault()},{passive:false});
+document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&['+','-','=','0'].includes(ev.key))ev.preventDefault()});
+
+/* ========== STORAGE ========== */
+const KEYS = {
+  limit:'amPrem_limit_v1',
+  redeemed:'amPrem_redeemed_v1',
+  notice:'amPrem_freeNotice_v1',
+  claims:'amPrem_claims_v1',
+  attendance:'amPrem_attendance_v2',
+  claimedWindows:'amPrem_claimedWindows_v2'
+};
+
+const $ = id => document.getElementById(id);
+
+function getLimit(){
+  let n = Number(localStorage.getItem(KEYS.limit));
+  if (!Number.isFinite(n) || n < 0) {
+    n = 1;
+    localStorage.setItem(KEYS.limit,n);
+  }
+  return Math.floor(n);
+}
+function setLimit(n){
+  localStorage.setItem(KEYS.limit,Math.max(0,Math.floor(n)));
+  updateLimitUI();
+}
+function updateLimitUI(){
+  const n=getLimit();
+  $('limitTop').textContent=n;
+  $('limitBig').textContent=n;
+  $('sendBtn').disabled=n<=0;
+  if(n<=0) $('sendStatus').textContent='Limit habis. gunakan code redeem / menunggu besok';
+}
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(window.__toast); window.__toast=setTimeout(()=>t.classList.remove('show'),2800);
+}
+function setStatus(el,msg,type=''){
+  el.className='status '+type;
+  el.textContent=msg;
+}
+function isValidEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}
+
+/* ========== NAVIGATION ========== */
+function showPage(page){
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  const target=$('page-'+page);
+  if(target) target.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(page==='claim'){
+    renderDays();
+    if(!localStorage.getItem(KEYS.redeemed)) setTimeout(openRedeem,220);
+  }
+  if(page==='admin') loadRedeemCodes();
+}
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>showPage(btn.dataset.page));
+});
+
+/* ========== SEND / VERIFY ========== */
+let busy=false;
+$('sendBtn').addEventListener('click',async()=>{
+  if(busy) return;
+  const email=$('email').value.trim();
+  if(!isValidEmail(email)){
+    setStatus($('sendStatus'),'Masukkan alamat email yang valid.','error'); return;
+  }
+  if(getLimit()<=0){toast('Limit kamu sudah habis.');return}
+  busy=true; $('sendBtn').disabled=true;
+  $('sendBtn').innerHTML='<span class="spinner"></span>MENGIRIM...';
+  setStatus($('sendStatus'),'tunggu sebentar');
+  try{
+    const data=await callSend(email);
+    /* Limit dikurangi setelah request API berhasil diterima */
+    setLimit(getLimit()-1);
+    $('verifyCard').classList.remove('hidden');
+    setStatus($('sendStatus'),'berhasil mengirim link ke inbox kamu, periksa dan salin','success');
+    if(data?.url) $('magicLink').value=data.url;
+    if(data?.magicLink) $('magicLink').value=data.magicLink;
+    toast('SEND berhasil diproses.');
+  }catch(err){
+    setStatus($('sendStatus'),'Request gagal: '+(err?.message||'Terjadi kesalahan.'),'error');
+    toast('SEND gagal.');
+  }finally{
+    busy=false;
+    $('sendBtn').innerHTML='SEND';
+    updateLimitUI();
+  }
+});
+
+$('verifyBtn').addEventListener('click',async()=>{
+  if(busy) return;
+  const email=$('email').value.trim();
+  const magic=$('magicLink').value.trim();
+  if(!isValidEmail(email)){setStatus($('verifyStatus'),'Email tidak valid.','error');return}
+  if(!magic){setStatus($('verifyStatus'),'Masukkan magic link terlebih dahulu.','error');return}
+  busy=true;$('verifyBtn').disabled=true;$('verifyBtn').innerHTML='<span class="spinner"></span>VERIFY...';
+  setStatus($('verifyStatus'),'Memverifikasi magic link...');
+  try{
+    const data=await callVerif(email,magic);
+    setStatus($('verifyStatus'),'Verifikasi berhasil diproses oleh API.','success');
+    toast('VERIFY berhasil diproses.');
+    console.log('VERIFY response:',data);
+  }catch(err){
+    setStatus($('verifyStatus'),'Verifikasi gagal: '+(err?.message||'Terjadi kesalahan.'),'error');
+    toast('VERIFY gagal.');
+  }finally{
+    busy=false;$('verifyBtn').disabled=false;$('verifyBtn').innerHTML='VERIFY';
+  }
+});
+
+/* ========== REDEEM ========== */
+function openRedeem(){$('redeemModal').classList.remove('hidden');$('redeemInput').focus()}
+function closeRedeem(){$('redeemModal').classList.add('hidden')}
+$('redeemOpenBtn').onclick=openRedeem;
+$('redeemClose').onclick=closeRedeem;
+
+$('redeemBtn').addEventListener('click',async()=>{
+  const code=$('redeemInput').value.trim().toUpperCase();
+  $('redeemStatus').classList.remove('hidden');
+  if(!code){setStatus($('redeemStatus'),'Masukkan kode redeem.','error');return}
+  try{
+    const row=await api('/api/redeem',{method:'POST',body:{code}});
+    if(!row?.success) throw new Error(row?.message||'Kode redeem tidak valid.');
+    const reward=Number(row.reward||0);
+    setLimit(getLimit()+reward);
+    setStatus($('redeemStatus'),`Redeem berhasil! +${reward} limit telah ditambahkan.`,'success');
+    $('redeemInput').value='';
+    toast(`+${reward} limit berhasil ditambahkan.`);
+    setTimeout(closeRedeem,1000);
+  }catch(err){
+    setStatus($('redeemStatus'),err?.message||'Kode redeem tidak valid atau sudah digunakan.','error');
+  }
+});
+
+/* ========== ADMIN ========== */
+const adminApi = body => api('/api/admin',{method:'POST',body,admin:true});
+
+async function loadRedeemCodes(){
+  if(!sessionStorage.getItem('amPrem_admin')) return;
+  const list=$('redeemList');
+  list.innerHTML='<div class="admin-empty">Memuat code...</div>';
+  try{
+    const rows=await adminApi({action:'list'});
+    if(!Array.isArray(rows)||!rows.length){
+      list.innerHTML='<div class="admin-empty">Belum ada code redeem.</div>'; return;
+    }
+    list.innerHTML=rows.map(r=>{
+      const exp=new Date(r.expires_at);
+      const expired=exp<=new Date();
+      return `<div class="redeem-row">
+        <div><b>${escapeHtml(r.code)}</b><small>${expired?'EXPIRED':'AKTIF'}</small></div>
+        <div><b>+${Number(r.reward)}</b><small>limit</small></div>
+        <div><small>Expired</small>${exp.toLocaleString('id-ID')}</div>
+        <button class="btn danger delete-code" style="margin:0;padding:10px 12px;width:auto" data-code="${escapeAttr(r.code)}">HAPUS</button>
+      </div>`;
+    }).join('');
+    list.querySelectorAll('.delete-code').forEach(btn=>btn.onclick=()=>deleteRedeemCode(btn.dataset.code));
+  }catch(err){
+    list.innerHTML=`<div class="admin-empty">Gagal memuat: ${escapeHtml(err.message||'error')}</div>`;
+  }
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function escapeAttr(v){return escapeHtml(v)}
+async function deleteRedeemCode(code){
+  if(!confirm(`Hapus code ${code}?`)) return;
+  try{
+    await adminApi({action:'delete',code});
+    toast('Code berhasil dihapus.');
+    loadRedeemCodes();
+  }catch(err){toast(err.message||'Gagal menghapus code.')}
+}
+$('createCodeBtn').addEventListener('click',async()=>{
+  const code=$('adminCode').value.trim().toUpperCase();
+  const reward=Math.floor(Number($('adminReward').value));
+  const duration=Math.floor(Number($('adminDuration').value));
+  const unit=$('adminDurationUnit').value;
+  if(!code){setStatus($('adminCreateStatus'),'Masukkan code redeem.','error');return}
+  if(!/^[A-Z0-9_-]{3,50}$/.test(code)){setStatus($('adminCreateStatus'),'Code hanya boleh berisi A-Z, 0-9, _ atau -.','error');return}
+  if(!Number.isFinite(reward)||reward<1){setStatus($('adminCreateStatus'),'Reward harus minimal 1 limit.','error');return}
+  if(!Number.isFinite(duration)||duration<1){setStatus($('adminCreateStatus'),'Durasi harus minimal 1.','error');return}
+  const btn=$('createCodeBtn'); btn.disabled=true;
+  try{
+    const r=await adminApi({action:'create',code,reward,duration,unit});
+    setStatus($('adminCreateStatus'),`Code ${code} berhasil dibuat dan berlaku sampai ${new Date(r.expiresAt).toLocaleString('id-ID')}.`,'success');
+    $('adminCode').value='';
+    loadRedeemCodes();
+  }catch(err){setStatus($('adminCreateStatus'),err.message||'Gagal membuat code.','error')}
+  finally{btn.disabled=false}
+});
+
+const dayNames=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+
+function getClaimWindow(date=new Date()){
+  const d=new Date(date);
+  const start=new Date(d);
+  start.setHours(12,0,0,0);
+
+  if(d < start) start.setDate(start.getDate()-1);
+
+  const end=new Date(start);
+  end.setDate(end.getDate()+1);
+
+  const key=
+    start.getFullYear()+'-'+
+    String(start.getMonth()+1).padStart(2,'0')+'-'+
+    String(start.getDate()).padStart(2,'0');
+
+  return {key,start,end};
+}
+
+function getAttendance(){
+  try{return JSON.parse(localStorage.getItem(KEYS.attendance)||'{}')}catch{return {}}
+}
+
+function getClaimedWindows(){
+  try{return JSON.parse(localStorage.getItem(KEYS.claimedWindows)||'{}')}catch{return {}}
+}
+
+function markAttendance(){
+  const now=new Date();
+  const win=getClaimWindow(now);
+  const attendance=getAttendance();
+
+
+  if(!attendance[win.key]){
+    attendance[win.key]={
+      at:now.toISOString(),
+      date:new Date(win.start).toISOString()
+    };
+    localStorage.setItem(KEYS.attendance,JSON.stringify(attendance));
+  }
+
+  return win;
+}
+
+function hasAttendance(win){
+  const attendance=getAttendance();
+  return !!attendance[win.key];
+}
+
+function hasClaimed(win){
+  const claimed=getClaimedWindows();
+  return claimed[win.key]===true;
+}
+
+function renderDays(){
+  const grid=$('daysGrid');
+  grid.innerHTML='';
+
+  const now=new Date();
+  const current=getClaimWindow(now);
+  const attendance=getAttendance();
+  const claimed=getClaimedWindows();
+
+  // Tampilkan 7 periode terakhir, bukan Senin-Minggu kalender.
+  for(let i=6;i>=0;i--){
+    const start=new Date(current.start);
+    start.setDate(start.getDate()-i);
+
+    const key=
+      start.getFullYear()+'-'+
+      String(start.getMonth()+1).padStart(2,'0')+'-'+
+      String(start.getDate()).padStart(2,'0');
+
+    const el=document.createElement('div');
+    el.className='day '+(claimed[key]?'claimed':'');
+    const hadir=!!attendance[key];
+
+    const label=i===0?'hari ini':`${String(start.getDate()).padStart(2,'0')}/${String(start.getMonth()+1).padStart(2,'0')}`;
+    let state='Belum Claim';
+    if(claimed[key]) state='Sudah Claim';
+    else if(hadir) state='Hadir • Belum Claim';
+
+    el.innerHTML=`<b>${label}</b><span>${state}</span>`;
+    grid.appendChild(el);
+  }
+}
+
+function updateClaimUI(){
+  const now=new Date();
+  const win=getClaimWindow(now);
+  const attended=hasAttendance(win);
+  const claimed=hasClaimed(win);
+
+  $('limitBig').textContent=getLimit();
+
+  if(claimed){
+    $('claimWindowStatus').textContent='';
+    $('claimStatus').textContent='Kamu sudah claim limit hari ini, kamu bisa claim lagi di jam 10 pagi';
+    $('claimStatus').className='status success';
+    $('claimBtn').disabled=true;
+    $('claimBtn').textContent='SUDAH DI CLAIM';
+  }else if(attended){
+    $('claimWindowStatus').textContent='Kamu hadir pada periode ini. Claim tersedia.';
+    $('claimStatus').textContent='Kehadiran sudah tercatat. Tekan tombol di bawah jika ingin menambahkan +1 limit.';
+    $('claimStatus').className='status success';
+    $('claimBtn').disabled=false;
+    $('claimBtn').textContent='CLAIM +1 LIMIT';
+  }else{
+    $('claimWindowStatus').textContent='Kamu belum hadir pada periode ini.';
+    $('claimStatus').textContent='Buka/masuk ke website pada periode 10:00–10:00 untuk mencatat kehadiran. Hadir saja tidak otomatis menambah limit.';
+    $('claimStatus').className='status';
+    $('claimBtn').disabled=true;
+    $('claimBtn').textContent='CLAIM TERKUNCI';
+  }
+}
+
+function claimDaily(){
+  const now=new Date();
+  const win=getClaimWindow(now);
+  const attendance=getAttendance();
+  const claimed=getClaimedWindows();
+
+  if(!attendance[win.key]){
+    toast('Claim Limit');
+    updateClaimUI();
+    return;
+  }
+
+  if(claimed[win.key]){
+    toast('hari ini sudah diclaim.');
+    updateClaimUI();
+    return;
+  }
+
+  setLimit(getLimit()+1);
+
+  claimed[win.key]=true;
+  localStorage.setItem(KEYS.claimedWindows,JSON.stringify(claimed));
+
+  setStatus(
+    $('claimStatus'),
+    'Claim berhasil! +1 limit ditambahkan. Hadir saja tidak memberikan limit otomatis.',
+    'success'
+  );
+  toast('+1 limit berhasil ditambahkan.');
+  renderDays();
+  updateClaimUI();
+}
+
+$('claimBtn').addEventListener('click',claimDaily);
+
+// Catat kehadiran SEKALI saat website dibuka.
+// Tidak ada penambahan limit di sini.
+markAttendance();
+
+function updateCountdown(){
+  const now=new Date();
+  const win=getClaimWindow(now);
+  const diff=Math.max(0,win.end-now);
+
+  let ms=diff;
+  const h=Math.floor(ms/3600000); ms%=3600000;
+  const m=Math.floor(ms/60000); ms%=60000;
+  const sec=Math.floor(ms/1000);
+
+  $('countdown').textContent=
+    `${String(h).padStart(2,'0')}:`+
+    `${String(m).padStart(2,'0')}:`+
+    `${String(sec).padStart(2,'0')}`;
+
+  // Ketika masuk periode baru, status dan riwayat langsung diperbarui.
+  updateClaimUI();
+}
+
+setInterval(updateCountdown,1000);
+
+/* ========== FREE NOTICE ========== */
+function closeFree(){
+  // Notifikasi akan muncul kembali saat web dibuka lagi.
+  $('freeModal').classList.add('hidden');
+}
+$('freeClose').onclick=closeFree;
+$('freeOk').onclick=closeFree;
+
+/* ========== ADMIN LOGIN ========== */
+function openAdminLogin(){
+  $('adminLoginModal').classList.remove('hidden');
+  $('adminPassword').value='';
+  $('adminLoginStatus').classList.add('hidden');
+  setTimeout(()=>$('adminPassword').focus(),50);
+}
+function closeAdminLogin(){$('adminLoginModal').classList.add('hidden')}
+$('adminLoginOpen').onclick=()=>{
+  if(sessionStorage.getItem('amPrem_admin')) showPage('admin');
+  else openAdminLogin();
+};
+$('adminLoginClose').onclick=closeAdminLogin;
+$('adminLoginBtn').onclick=async()=>{
+  const pass=$('adminPassword').value;
+  const btn=$('adminLoginBtn'); btn.disabled=true;
+  try{
+    const r=await api('/api/admin',{method:'POST',body:{action:'login',password:pass}});
+    sessionStorage.setItem('amPrem_admin',r.token);
+    closeAdminLogin();
+    toast('Login admin berhasil.');
+    showPage('admin');
+  }catch(err){
+    setStatus($('adminLoginStatus'),err.message||'Password admin salah.','error');
+    $('adminLoginStatus').classList.remove('hidden');
+  }finally{btn.disabled=false}
+};
+$('adminPassword').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminLoginBtn').click()});
+$('refreshCodesBtn').onclick=loadRedeemCodes;
+$('adminLogoutBtn').onclick=()=>{
+  sessionStorage.removeItem('amPrem_admin');
+  showPage('about');
+  toast('Logout admin berhasil.');
+};
+
+/* ========== DEV LINKS ========== */
+$('contactText').textContent=CONTACT;
+$('contactLink').href=CONTACT.startsWith('http')?CONTACT:(CONTACT.startsWith('+')?'https://wa.me/'+CONTACT.replace(/\D/g,''):'#');
+$('channelLink').href=WHATSAPP_CHANNEL_URL;
+
+/* ========== LOGO ========== */
+$('loaderLogo').src=LOGO_URL;
+$('brandLogo').src=LOGO_URL;
+
+/* ========== LOADER ========== */
+let p=0;
+const timer=setInterval(()=>{
+  p+=Math.floor(Math.random()*7)+2;
+  if(p>=100){p=100;clearInterval(timer)}
+  $('progressBar').style.width=p+'%';
+  $('progressText').textContent=p+'%';
+  if(p===100){
+    setTimeout(()=>{
+      $('loader').classList.add('hide');
+      $('freeModal').classList.remove('hidden');
+    },550);
+  }
+},70);
+
+/* ========== INIT ========== */
+updateLimitUI();
+renderDays();
+updateClaimUI();
+updateCountdown();
+</script>
+</body>
+</html>
