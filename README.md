@@ -1,0 +1,1 @@
+# am-avtivator-by-jiyy
